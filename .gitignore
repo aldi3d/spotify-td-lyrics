@@ -1,0 +1,17 @@
+# TouchDesigner backups & autosaves
+Backup/
+*.toe.bak
+*.tox.bak
+CrashAutoSave*.toe
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+__pycache__/
+*.pyc
