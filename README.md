@@ -40,6 +40,7 @@ spotify-td-lyrics/
 │   └── td_lyrics.js                 # Spicetify extension (main bridge)
 ├── touchdesigner/
 │   └── webserver1_callbacks.py      # Ready-to-paste WebServer DAT callback
+├── sync_apply.ps1                   # One-step Windows installer & updater
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -53,6 +54,14 @@ spotify-td-lyrics/
 
 > **Prerequisites:** [Spotify Desktop](https://www.spotify.com/) + [Spicetify CLI](https://spicetify.app/) installed.
 
+#### Option A — Quick Install (Windows)
+Run the included PowerShell script from the repo folder:
+```powershell
+.\sync_apply.ps1
+```
+*(Automatically copies `extensions/td_lyrics.js` to `%appdata%\spicetify\Extensions\`, enables it, and runs `spicetify apply`.)*
+
+#### Option B — Manual Install (Windows / macOS / Linux)
 1. Copy `extensions/td_lyrics.js` into your Spicetify Extensions folder:
    - **Windows:** `%appdata%\spicetify\Extensions\`
    - **macOS / Linux:** `~/.config/spicetify/Extensions/`

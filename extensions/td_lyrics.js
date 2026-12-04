@@ -46,6 +46,13 @@
       .trim();
   }
 
+  // Normalisasi aksen Latin (é, ñ, ü -> e, n, u) agar aman di font 3D
+  function stripDiacritics(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
   function scheduleReconnect() {
     if (reconnectTimer) return;
     reconnectTimer = setTimeout(() => {
@@ -210,39 +217,48 @@
             let curText = "";
             let curStart = null;
             let curEnd = 0;
+            let curIsBg = null;
+
+            const flushWord = () => {
+              const cleaned = curText.trim();
+              if (cleaned) {
+                const wObj = {
+                  startMs: curStart ?? lineStart,
+                  endMs: curEnd || lineEnd,
+                  text: cleaned,
+                };
+                lineWords.push(wObj);
+                allWords.push(wObj);
+              }
+              curText = "";
+              curStart = null;
+              curEnd = 0;
+              curIsBg = null;
+            };
 
             for (const s of line.syllabus || []) {
-              if (s.isBackground) continue;
+              const isBg = Boolean(s.isBackground);
+              if (curIsBg !== null && isBg !== curIsBg) {
+                flushWord();
+              }
               const raw = s.text || "";
               const sStart = Number(s.time) || lineStart;
               const sEnd = sStart + (Number(s.duration) || 200);
-              if (curStart === null) curStart = sStart;
+              if (curStart === null) {
+                curStart = sStart;
+                curIsBg = isBg;
+              }
               curText += raw;
               curEnd = Math.max(curEnd, sEnd);
 
               if (/\s$/.test(raw)) {
-                const cleaned = curText.trim();
-                if (cleaned) {
-                  const wObj = { startMs: curStart, endMs: curEnd, text: cleaned };
-                  lineWords.push(wObj);
-                  allWords.push(wObj);
-                }
-                curText = "";
-                curStart = null;
-                curEnd = 0;
+                flushWord();
               }
             }
-            if (curText.trim()) {
-              const wObj = {
-                startMs: curStart ?? lineStart,
-                endMs: curEnd || lineEnd,
-                text: curText.trim(),
-              };
-              lineWords.push(wObj);
-              allWords.push(wObj);
-            }
+            flushWord();
 
             if (lineWords.length) {
+              lineWords.sort((a, b) => a.startMs - b.startMs);
               lines.push({ timeMs: lineStart, endMs: lineEnd, words: lineWords });
             }
           }
@@ -501,7 +517,9 @@
     }
 
     const progress = Spicetify.Player.getProgress();
-    const out = lyricData.mode === "none" ? { key: "", text: "" } : getActiveOutput(progress);
+    const rawOut = lyricData.mode === "none" ? { key: "", text: "" } : getActiveOutput(progress);
+    const cleanText = rawOut.text === "♪" ? "" : stripDiacritics(rawOut.text).trim();
+    const out = { key: rawOut.key, text: cleanText };
 
     let lyric = out.text;
     if (out.key !== lastWordKey) {
